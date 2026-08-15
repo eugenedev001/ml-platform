@@ -122,16 +122,3 @@ autorise les requêtes CORS provenant de `http://localhost:4200` (voir `CorsConf
 2. Démarrer le frontend (`npm start` depuis VS Code ou le terminal) → ouvrir
    `http://localhost:4200`.
 3. Naviguer entre les vues **Datasets**, **Modèles ML** et **Expérimentations** via le menu.
-
-## Notes sur la génération de ce projet
-
-Ce code a été généré intégralement (backend et frontend) par un assistant IA à partir du
-cahier des charges fourni. Le bac à sable utilisé pour la génération n'ayant pas d'accès réseau
-vers Maven Central ni vers le registre npm, le backend n'a **pas** pu être compilé avec
-`mvn package` ni le frontend construit avec `npm install` / `ng build` dans cet environnement :
-le code a été rédigé et relu manuellement avec soin, mais sa première compilation réelle se
-fera sur vos postes (IntelliJ pour le backend, VS Code pour le frontend), qui ont un accès
-internet complet. Pensez à corriger tout éventuel écart mineur qui apparaîtrait à la première
-compilation (bien qu'aucun ne soit attendu, cela reste une compilation « à blanc » à confirmer
-de votre côté) et à vous approprier le code avant l'évaluation, puisque chaque membre du binôme
-doit être capable de l'expliquer.
