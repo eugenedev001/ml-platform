@@ -1,0 +1,123 @@
+<div class="page-container">
+  <div class="page-header">
+    <h2>Modèles ML</h2>
+    <p-button label="Nouveau modèle" icon="pi pi-plus" (onClick)="ouvrirCreation()"></p-button>
+  </div>
+
+  <div class="table-toolbar">
+    <span class="p-input-icon-left">
+      <i class="pi pi-search"></i>
+      <input pInputText type="text" placeholder="Recherche globale..." (input)="onGlobalFilter($event)" />
+    </span>
+  </div>
+
+  <p-table
+    #dt
+    [value]="modeles"
+    [loading]="chargement"
+    [paginator]="true"
+    [rows]="10"
+    [rowsPerPageOptions]="[5, 10, 20]"
+    [globalFilterFields]="['nom', 'algorithme', 'type', 'version']"
+    sortMode="single"
+    dataKey="id"
+    styleClass="p-datatable-striped"
+    responsiveLayout="scroll">
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="nom">Nom <p-sortIcon field="nom"></p-sortIcon></th>
+        <th pSortableColumn="type">Type <p-sortIcon field="type"></p-sortIcon></th>
+        <th pSortableColumn="algorithme">Algorithme <p-sortIcon field="algorithme"></p-sortIcon></th>
+        <th pSortableColumn="version">Version <p-sortIcon field="version"></p-sortIcon></th>
+        <th pSortableColumn="dateCreation">Date de création <p-sortIcon field="dateCreation"></p-sortIcon></th>
+        <th>Expérimentations</th>
+        <th style="width: 8rem">Actions</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-modele>
+      <tr>
+        <td>{{ modele.nom }}</td>
+        <td><p-tag [value]="modele.type"></p-tag></td>
+        <td>{{ modele.algorithme }}</td>
+        <td>{{ modele.version }}</td>
+        <td>{{ modele.dateCreation }}</td>
+        <td>{{ modele.nombreExperimentations ?? 0 }}</td>
+        <td>
+          <p-button icon="pi pi-pencil" severity="secondary" [text]="true" (onClick)="ouvrirEdition(modele)"></p-button>
+          <p-button icon="pi pi-trash" severity="danger" [text]="true" (onClick)="confirmerSuppression(modele)"></p-button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="7" class="text-center">Aucun modèle trouvé.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<p-dialog
+  [(visible)]="dialogVisible"
+  [modal]="true"
+  [style]="{ width: '32rem' }"
+  [header]="modeEdition ? 'Modifier le modèle' : 'Nouveau modèle'"
+  (onHide)="fermerDialogue()">
+  <form [formGroup]="form" (ngSubmit)="enregistrer()">
+    <div class="field">
+      <label for="nom">Nom *</label>
+      <input pInputText id="nom" formControlName="nom" [class.p-invalid]="form.get('nom')?.invalid && form.get('nom')?.touched" />
+      <small class="p-error" *ngIf="form.get('nom')?.invalid && form.get('nom')?.touched">
+        Le nom est obligatoire (150 caractères max).
+      </small>
+    </div>
+
+    <div class="field">
+      <label for="type">Type *</label>
+      <p-dropdown
+        id="type"
+        formControlName="type"
+        [options]="types"
+        placeholder="Sélectionner un type"
+        [class.p-invalid]="form.get('type')?.invalid && form.get('type')?.touched">
+      </p-dropdown>
+      <small class="p-error" *ngIf="form.get('type')?.invalid && form.get('type')?.touched">
+        Le type est obligatoire.
+      </small>
+    </div>
+
+    <div class="field">
+      <label for="algorithme">Algorithme *</label>
+      <input pInputText id="algorithme" formControlName="algorithme" [class.p-invalid]="form.get('algorithme')?.invalid && form.get('algorithme')?.touched" />
+      <small class="p-error" *ngIf="form.get('algorithme')?.invalid && form.get('algorithme')?.touched">
+        L'algorithme est obligatoire.
+      </small>
+    </div>
+
+    <div class="field">
+      <label for="version">Version *</label>
+      <input pInputText id="version" formControlName="version" placeholder="ex : 1.0.0" [class.p-invalid]="form.get('version')?.invalid && form.get('version')?.touched" />
+      <small class="p-error" *ngIf="form.get('version')?.invalid && form.get('version')?.touched">
+        La version est obligatoire.
+      </small>
+    </div>
+
+    <div class="field">
+      <label for="dateCreation">Date de création *</label>
+      <p-calendar
+        id="dateCreation"
+        formControlName="dateCreation"
+        dateFormat="dd/mm/yy"
+        [showIcon]="true"
+        [class.p-invalid]="form.get('dateCreation')?.invalid && form.get('dateCreation')?.touched">
+      </p-calendar>
+      <small class="p-error" *ngIf="form.get('dateCreation')?.invalid && form.get('dateCreation')?.touched">
+        La date de création est obligatoire.
+      </small>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <p-button label="Annuler" severity="secondary" [text]="true" (onClick)="fermerDialogue()"></p-button>
+    <p-button label="Enregistrer" icon="pi pi-check" [loading]="soumissionEnCours" (onClick)="enregistrer()"></p-button>
+  </ng-template>
+</p-dialog>

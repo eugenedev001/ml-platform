@@ -1,0 +1,131 @@
+<div class="page-container">
+  <div class="page-header">
+    <h2>Datasets</h2>
+    <p-button label="Nouveau dataset" icon="pi pi-plus" (onClick)="ouvrirCreation()"></p-button>
+  </div>
+
+  <div class="table-toolbar">
+    <span class="p-input-icon-left">
+      <i class="pi pi-search"></i>
+      <input pInputText type="text" placeholder="Recherche globale..." (input)="onGlobalFilter($event)" />
+    </span>
+  </div>
+
+  <p-table
+    #dt
+    [value]="datasets"
+    [loading]="chargement"
+    [paginator]="true"
+    [rows]="10"
+    [rowsPerPageOptions]="[5, 10, 20]"
+    [globalFilterFields]="['nom', 'source', 'format']"
+    sortMode="single"
+    dataKey="id"
+    styleClass="p-datatable-striped"
+    responsiveLayout="scroll">
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="nom">Nom <p-sortIcon field="nom"></p-sortIcon></th>
+        <th pSortableColumn="format">Format <p-sortIcon field="format"></p-sortIcon></th>
+        <th pSortableColumn="nombreObservations">Observations <p-sortIcon field="nombreObservations"></p-sortIcon></th>
+        <th pSortableColumn="source">Source <p-sortIcon field="source"></p-sortIcon></th>
+        <th pSortableColumn="dateAjout">Date d'ajout <p-sortIcon field="dateAjout"></p-sortIcon></th>
+        <th>Expérimentations</th>
+        <th style="width: 8rem">Actions</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-dataset>
+      <tr>
+        <td>{{ dataset.nom }}</td>
+        <td><p-tag [value]="dataset.format"></p-tag></td>
+        <td>{{ dataset.nombreObservations }}</td>
+        <td>{{ dataset.source || '—' }}</td>
+        <td>{{ dataset.dateAjout }}</td>
+        <td>{{ dataset.nombreExperimentations ?? 0 }}</td>
+        <td>
+          <p-button icon="pi pi-pencil" severity="secondary" [text]="true" (onClick)="ouvrirEdition(dataset)"></p-button>
+          <p-button icon="pi pi-trash" severity="danger" [text]="true" (onClick)="confirmerSuppression(dataset)"></p-button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="7" class="text-center">Aucun dataset trouvé.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<p-dialog
+  [(visible)]="dialogVisible"
+  [modal]="true"
+  [style]="{ width: '32rem' }"
+  [header]="modeEdition ? 'Modifier le dataset' : 'Nouveau dataset'"
+  (onHide)="fermerDialogue()">
+  <form [formGroup]="form" (ngSubmit)="enregistrer()">
+    <div class="field">
+      <label for="nom">Nom *</label>
+      <input pInputText id="nom" formControlName="nom" [class.p-invalid]="form.get('nom')?.invalid && form.get('nom')?.touched" />
+      <small class="p-error" *ngIf="form.get('nom')?.invalid && form.get('nom')?.touched">
+        Le nom est obligatoire (150 caractères max).
+      </small>
+    </div>
+
+    <div class="field">
+      <label for="description">Description</label>
+      <textarea pInputTextarea id="description" formControlName="description" rows="3"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="source">Source</label>
+      <input pInputText id="source" formControlName="source" />
+    </div>
+
+    <div class="field">
+      <label for="nombreObservations">Nombre d'observations *</label>
+      <p-inputNumber
+        id="nombreObservations"
+        formControlName="nombreObservations"
+        [min]="0"
+        [showButtons]="false"
+        [class.p-invalid]="form.get('nombreObservations')?.invalid && form.get('nombreObservations')?.touched">
+      </p-inputNumber>
+      <small class="p-error" *ngIf="form.get('nombreObservations')?.invalid && form.get('nombreObservations')?.touched">
+        Le nombre d'observations doit être un entier positif.
+      </small>
+    </div>
+
+    <div class="field">
+      <label for="format">Format *</label>
+      <p-dropdown
+        id="format"
+        formControlName="format"
+        [options]="formats"
+        placeholder="Sélectionner un format"
+        [class.p-invalid]="form.get('format')?.invalid && form.get('format')?.touched">
+      </p-dropdown>
+      <small class="p-error" *ngIf="form.get('format')?.invalid && form.get('format')?.touched">
+        Le format est obligatoire.
+      </small>
+    </div>
+
+    <div class="field">
+      <label for="dateAjout">Date d'ajout *</label>
+      <p-calendar
+        id="dateAjout"
+        formControlName="dateAjout"
+        dateFormat="dd/mm/yy"
+        [showIcon]="true"
+        [class.p-invalid]="form.get('dateAjout')?.invalid && form.get('dateAjout')?.touched">
+      </p-calendar>
+      <small class="p-error" *ngIf="form.get('dateAjout')?.invalid && form.get('dateAjout')?.touched">
+        La date d'ajout est obligatoire.
+      </small>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <p-button label="Annuler" severity="secondary" [text]="true" (onClick)="fermerDialogue()"></p-button>
+    <p-button label="Enregistrer" icon="pi pi-check" [loading]="soumissionEnCours" (onClick)="enregistrer()"></p-button>
+  </ng-template>
+</p-dialog>

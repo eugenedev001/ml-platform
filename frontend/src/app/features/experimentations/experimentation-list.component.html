@@ -1,0 +1,164 @@
+<div class="page-container">
+  <div class="page-header">
+    <h2>Expérimentations</h2>
+    <p-button label="Nouvelle expérimentation" icon="pi pi-plus" (onClick)="ouvrirCreation()"></p-button>
+  </div>
+
+  <div class="table-toolbar">
+    <span class="p-input-icon-left">
+      <i class="pi pi-search"></i>
+      <input pInputText type="text" placeholder="Recherche globale..." (input)="onGlobalFilter($event)" />
+    </span>
+  </div>
+
+  <p-table
+    #dt
+    [value]="experimentations"
+    [loading]="chargement"
+    [paginator]="true"
+    [rows]="10"
+    [rowsPerPageOptions]="[5, 10, 20]"
+    [globalFilterFields]="['datasetNom', 'modeleNom']"
+    sortMode="single"
+    dataKey="id"
+    styleClass="p-datatable-striped"
+    responsiveLayout="scroll">
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="datasetNom">Dataset <p-sortIcon field="datasetNom"></p-sortIcon></th>
+        <th pSortableColumn="modeleNom">Modèle <p-sortIcon field="modeleNom"></p-sortIcon></th>
+        <th pSortableColumn="accuracy">Accuracy <p-sortIcon field="accuracy"></p-sortIcon></th>
+        <th pSortableColumn="f1Score">F1-score <p-sortIcon field="f1Score"></p-sortIcon></th>
+        <th pSortableColumn="dureeEntrainement">Durée (min) <p-sortIcon field="dureeEntrainement"></p-sortIcon></th>
+        <th pSortableColumn="dateExecution">Date d'exécution <p-sortIcon field="dateExecution"></p-sortIcon></th>
+        <th style="width: 8rem">Actions</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-experimentation>
+      <tr>
+        <td>{{ experimentation.datasetNom }}</td>
+        <td>{{ experimentation.modeleNom }}</td>
+        <td>{{ experimentation.accuracy | number: '1.2-2' }}</td>
+        <td>{{ experimentation.f1Score | number: '1.2-2' }}</td>
+        <td>{{ experimentation.dureeEntrainement }}</td>
+        <td>{{ experimentation.dateExecution }}</td>
+        <td>
+          <p-button icon="pi pi-pencil" severity="secondary" [text]="true" (onClick)="ouvrirEdition(experimentation)"></p-button>
+          <p-button icon="pi pi-trash" severity="danger" [text]="true" (onClick)="confirmerSuppression(experimentation)"></p-button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="7" class="text-center">Aucune expérimentation trouvée.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<p-dialog
+  [(visible)]="dialogVisible"
+  [modal]="true"
+  [style]="{ width: '32rem' }"
+  [header]="modeEdition ? 'Modifier l\'expérimentation' : 'Nouvelle expérimentation'"
+  (onHide)="fermerDialogue()">
+  <form [formGroup]="form" (ngSubmit)="enregistrer()">
+    <div class="field">
+      <label for="datasetId">Dataset *</label>
+      <p-dropdown
+        id="datasetId"
+        formControlName="datasetId"
+        [options]="optionsDatasets"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Sélectionner un dataset"
+        [class.p-invalid]="form.get('datasetId')?.invalid && form.get('datasetId')?.touched">
+      </p-dropdown>
+      <small class="p-error" *ngIf="form.get('datasetId')?.invalid && form.get('datasetId')?.touched">
+        Le dataset est obligatoire.
+      </small>
+    </div>
+
+    <div class="field">
+      <label for="modeleId">Modèle *</label>
+      <p-dropdown
+        id="modeleId"
+        formControlName="modeleId"
+        [options]="optionsModeles"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Sélectionner un modèle"
+        [class.p-invalid]="form.get('modeleId')?.invalid && form.get('modeleId')?.touched">
+      </p-dropdown>
+      <small class="p-error" *ngIf="form.get('modeleId')?.invalid && form.get('modeleId')?.touched">
+        Le modèle est obligatoire.
+      </small>
+    </div>
+
+    <div class="field">
+      <label for="accuracy">Accuracy (0 à 1) *</label>
+      <p-inputNumber
+        id="accuracy"
+        formControlName="accuracy"
+        [min]="0"
+        [max]="1"
+        [step]="0.01"
+        [minFractionDigits]="2"
+        [maxFractionDigits]="4"
+        [class.p-invalid]="form.get('accuracy')?.invalid && form.get('accuracy')?.touched">
+      </p-inputNumber>
+      <small class="p-error" *ngIf="form.get('accuracy')?.invalid && form.get('accuracy')?.touched">
+        L'accuracy doit être comprise entre 0 et 1.
+      </small>
+    </div>
+
+    <div class="field">
+      <label for="f1Score">F1-score (0 à 1) *</label>
+      <p-inputNumber
+        id="f1Score"
+        formControlName="f1Score"
+        [min]="0"
+        [max]="1"
+        [step]="0.01"
+        [minFractionDigits]="2"
+        [maxFractionDigits]="4"
+        [class.p-invalid]="form.get('f1Score')?.invalid && form.get('f1Score')?.touched">
+      </p-inputNumber>
+      <small class="p-error" *ngIf="form.get('f1Score')?.invalid && form.get('f1Score')?.touched">
+        Le f1Score doit être compris entre 0 et 1.
+      </small>
+    </div>
+
+    <div class="field">
+      <label for="dureeEntrainement">Durée d'entraînement (minutes) *</label>
+      <p-inputNumber
+        id="dureeEntrainement"
+        formControlName="dureeEntrainement"
+        [min]="0"
+        [class.p-invalid]="form.get('dureeEntrainement')?.invalid && form.get('dureeEntrainement')?.touched">
+      </p-inputNumber>
+      <small class="p-error" *ngIf="form.get('dureeEntrainement')?.invalid && form.get('dureeEntrainement')?.touched">
+        La durée d'entraînement doit être un entier positif.
+      </small>
+    </div>
+
+    <div class="field">
+      <label for="dateExecution">Date d'exécution *</label>
+      <p-calendar
+        id="dateExecution"
+        formControlName="dateExecution"
+        dateFormat="dd/mm/yy"
+        [showIcon]="true"
+        [class.p-invalid]="form.get('dateExecution')?.invalid && form.get('dateExecution')?.touched">
+      </p-calendar>
+      <small class="p-error" *ngIf="form.get('dateExecution')?.invalid && form.get('dateExecution')?.touched">
+        La date d'exécution est obligatoire.
+      </small>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <p-button label="Annuler" severity="secondary" [text]="true" (onClick)="fermerDialogue()"></p-button>
+    <p-button label="Enregistrer" icon="pi pi-check" [loading]="soumissionEnCours" (onClick)="enregistrer()"></p-button>
+  </ng-template>
+</p-dialog>
